@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 
 class SourceCitation(BaseModel):
     """A source used to construct the answer."""
-
+    source_id: str
     document_id: str
     chunk_id: str
     title: str

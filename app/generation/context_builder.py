@@ -63,15 +63,14 @@ class ContextBuilder:
             context_parts.append(context_part)
             remaining_chars -= len(context_part)
 
-            citations.append(
-                SourceCitation(
-                    document_id=chunk.document_id,
-                    chunk_id=chunk.id,
-                    title=title,
-                    section_path=chunk.section_path,
-                    score=result.score,
-                )
-            )
+            citations.append(SourceCitation(
+                source_id=f"S{source_number}",
+                document_id=chunk.document_id,
+                chunk_id=chunk.id,
+                title=title,
+                section_path=chunk.section_path,
+                score=result.score,
+            ))
 
         return ContextPackage(
             context_text="\n\n".join(context_parts),
