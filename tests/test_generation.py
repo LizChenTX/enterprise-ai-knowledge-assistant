@@ -272,3 +272,39 @@ def test_answer_generator_rejects_empty_llm_response():
 
     with pytest.raises(ValueError):
         generator.generate("How do I deploy the service?")
+
+
+
+def test_answer_generator_returns_only_cited_sources():
+    vector_store = StubVectorStore([
+        make_result("Restart the service after configuration changes.", 0.95, 0),
+        make_result("Check deployment logs after restarting.", 0.85, 1),
+        make_result("Review the security policy before deployment.", 0.75, 2),
+    ])
+
+    retriever = Retriever(
+        embedding_provider=MockEmbeddingProvider(),
+        vector_store=vector_store,
+    )
+
+    llm = MockLLMProvider(
+        response=(
+            "Restart the service after configuration changes. [S1]"
+        )
+    )
+
+    generator = AnswerGenerator(
+        retriever=retriever,
+        llm_provider=llm,
+    )
+
+    response = generator.generate(
+        query="How do I apply configuration changes?",
+        top_k=3,
+    )
+
+    assert response.retrieved_count == 3
+    assert len(response.citations) == 1
+    assert response.citations[0].source_id == "S1"
+    assert response.citations[0].title == "CI Troubleshooting Guide"
+
